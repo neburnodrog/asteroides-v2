@@ -18,8 +18,14 @@ const ASTEROID_HITS = {
 };
 
 export default class Game {
-  constructor(p5, { soundManager, input, run, highScores, volume }, current, images) {
+  constructor(
+    p5,
+    { soundManager, input, run, highScores, volume, fullscreen },
+    current,
+    images
+  ) {
     this.p5 = p5;
+    this.fullscreen = fullscreen;
     this.soundManager = soundManager;
     this.input = input;
     this.run = run;
@@ -198,6 +204,8 @@ export default class Game {
   }
 
   draw() {
+    if (this.input.wasPressed("fullscreen")) this.fullscreen.toggle();
+
     // Read on every screen, legal or not, so a press made on the menu cannot pause the first
     // frame of play.
     if (this.input.wasPressed("pause")) {

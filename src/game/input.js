@@ -8,6 +8,7 @@ const KEY_MAP = {
   volumeDown: [65, 37],
   volumeUp: [68, 39],
   pause: [27, 80],
+  fullscreen: [70],
 };
 
 const ACTIONS_BY_KEY = {};

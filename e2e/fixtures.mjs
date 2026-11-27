@@ -45,6 +45,7 @@ const VERBS = [
   "background",
   "seedBackground",
   "placeStar",
+  "fullscreenState",
 ];
 
 export const test = base.extend({
@@ -97,6 +98,21 @@ export const test = base.extend({
         (before) => window.__asteroides.background().bandPaints > before,
         bandPaints
       );
+    };
+
+    // See "The exceptions to never wait" in README.md.
+    api.waitForFullscreen = async (on) => {
+      await page.waitForFunction(
+        (wanted) => Boolean(document.fullscreenElement) === wanted,
+        on
+      );
+      await api.step();
+    };
+
+    // A real click on the button, then one frame for the game to read anything that reached it.
+    api.clickFullscreenButton = async () => {
+      await page.getByRole("button", { name: "Fullscreen" }).click();
+      await api.step();
     };
 
     api.hold = async (key, frames) => {

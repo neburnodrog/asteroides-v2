@@ -58,6 +58,10 @@ survives is only worth anything across a real page load.
 browser's own resize event, which arrives on the browser's schedule rather than on a step, so the
 helper waits for that rebuild rather than for a time.
 
+`waitForFullscreen(on)` waits for the browser to enter or leave fullscreen, then steps one frame.
+The request resolves on the browser's schedule, a frame or two after the F press or the button
+click that made it.
+
 Storage is arranged through verbs too. `setHighScores` fills the table through the same `record`
 call a finished run uses, `breakStorage` makes every write throw for the rest of the page the way a
 private window does, and `corruptStorage` writes a value the module cannot parse. The volume has

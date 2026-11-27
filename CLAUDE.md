@@ -57,6 +57,7 @@ one. The short version:
 - `src/game/elements/` — game entities (Ship, Asteroids, Shot, Debris) and visual elements (Background, Score, Life)
 - `src/game/state/`: screen state classes (StartMenuScreen, GameOverScreen, LevelUpScreen, PauseScreen) and the VolumeControl two of them share
 - `src/game/soundManager.js` — wraps p5.sound with reverb effects
+- `src/game/fullscreen.js`: fullscreen and its corner button
 - `src/game/helpers.js` — viewport sizing, polygon drawing, vector utilities
 - `src/css/`, `src/font/`, `src/images/`, `src/sounds/` — assets
 
@@ -88,6 +89,7 @@ Defined by `KEY_MAP` in `src/game/input.js`. Change them there, not here.
 - Confirm (start menu, level-up, game-over restart): space or enter
 - Volume down / up (start menu, pause screen): `A` or left arrow / `D` or right arrow
 - Pause and resume: Escape or `P`. Confirm also resumes.
+- Fullscreen: `F`, or the button in the bottom right corner of the page. Leaving fullscreen pauses.
 
 ## Agent skills
 

@@ -32,6 +32,7 @@ export function attachHarness({
   highScores,
   volume,
   autoPause,
+  fullscreen,
   getGame,
   getBackground,
   rebuildBackground,
@@ -89,6 +90,13 @@ export function attachHarness({
     },
 
     /** READING */
+    fullscreenState() {
+      return {
+        active: fullscreen.isActive(),
+        buttonFocused: document.activeElement === fullscreen.button,
+      };
+    },
+
     snapshot() {
       const g = game();
       return {

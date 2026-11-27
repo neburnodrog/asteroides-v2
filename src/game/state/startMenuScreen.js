@@ -1,7 +1,8 @@
 import VolumeControl from "./volumeControl";
 import { TEXT_COLOR } from "./palette";
 
-export const CONTROLS_TEXT = "Controls: ASWD/ARROWS to move & ENTER/SPACE to shoot";
+export const CONTROLS_TEXT =
+  "Controls: ASWD/ARROWS to move & ENTER/SPACE to shoot\nF for fullscreen";
 
 export class StartMenuScreen {
   constructor(p5, game) {

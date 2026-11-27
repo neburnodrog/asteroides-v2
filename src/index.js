@@ -19,6 +19,7 @@ import { findOutHeight, findOutWidth } from "./game/helpers";
 
 import SoundManager from "./game/soundManager.js";
 import Input from "./game/input.js";
+import Fullscreen from "./game/fullscreen.js";
 
 // global variables
 let background;
@@ -35,7 +36,6 @@ const sketch = (p5) => {
   let volume = new Volume({
     onChange: (level) => soundManager.setOutputLevel(level),
   });
-  const longLived = { soundManager, input, run, highScores, volume };
   // Set before the harness module resolves, so no blur in between can pause the game a test is
   // about to arrange.
   let harnessAttached = false;
@@ -44,6 +44,11 @@ const sketch = (p5) => {
   const onFocusLost = () => {
     if (!harnessAttached) autoPause();
   };
+  // Escape in fullscreen belongs to the browser, which leaves fullscreen and never passes the key
+  // on, so leaving pauses as the Escape would have. Not gated on the harness: only a spec that
+  // asked for fullscreen can leave it.
+  let fullscreen = new Fullscreen({ onExit: autoPause });
+  const longLived = { soundManager, input, fullscreen, run, highScores, volume };
 
   const buildBackground = (options) => {
     background = new Background(p5, options);
@@ -71,6 +76,7 @@ const sketch = (p5) => {
           highScores,
           volume,
           autoPause,
+          fullscreen,
           getGame: () => game,
         });
       });
