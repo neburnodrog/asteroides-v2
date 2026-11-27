@@ -96,16 +96,6 @@ _Avoid_: boost, accelerate, forward
 Thrust against the ship's heading. It slows the ship and, held long enough, sends it backwards.
 _Avoid_: reverse, stop, decelerate
 
-**Strafe**
-Thrust at a right angle to the ship's heading, at half the strength of thrust. It moves the ship
-sideways without turning it, and it leaves no trace.
-_Avoid_: sidestep, lateral thrust, slide
-
-**Steer**
-The ship turning toward the mouse pointer at its normal turn rate, the short way round, until it
-faces the pointer. Turning with the keys overrides it until the pointer next moves.
-_Avoid_: aim, mouse look, point
-
 **Wrap**
 The ship or an asteroid leaving one edge of the canvas re-enters from the opposite edge. Shots
 do not wrap: a shot that leaves the canvas is gone.
