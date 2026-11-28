@@ -23,6 +23,11 @@ One ship the player still has. The count includes the ship in play, so the run e
 that takes it to zero.
 _Avoid_: spare, chance, heart. A heart is the picture of a life, not the life itself.
 
+**Pickup**
+An object a broken asteroid sometimes ejects. The ship collects it by flying into it, as a ghost
+too, and it fades if nobody does. Life is the first kind: collecting one adds a life.
+_Avoid_: drop, power-up, bonus, item
+
 **Death**
 The sequence from the ship exploding to the ship becoming killable again: an absence, then a
 ghost. It costs one life.
