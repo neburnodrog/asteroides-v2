@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.mjs";
 
-// Covers the volume in CONTEXT.md as the start menu drives it. The output level is the one
+// Covers the volume in GLOSSARY.md as the start menu drives it. The output level is the one
 // SoundManager last handed p5.sound, because a headless browser never resumes the audio context
 // and so never moves the gain itself.
 

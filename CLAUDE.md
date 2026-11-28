@@ -85,4 +85,4 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` at the root plus ADRs under `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the root plus ADRs under `docs/adr/`. See `docs/agents/domain.md`.

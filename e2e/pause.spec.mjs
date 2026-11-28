@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.mjs";
 
-// Covers the pause in CONTEXT.md. `fieldState()` reports floats, but a spec only ever compares two
+// Covers the pause in GLOSSARY.md. `fieldState()` reports floats, but a spec only ever compares two
 // readings of it, never a coordinate.
 
 test.describe("pausing", () => {

@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.mjs";
 
-// Covers the Background, Band, Star layer, Glint and Twinkle in CONTEXT.md. `background()` reports
+// Covers the Background, Band, Star layer, Glint and Twinkle in GLOSSARY.md. `background()` reports
 // floats, and a spec compares two readings of it or a relationship between them, never a
 // coordinate the RNG chose.
 

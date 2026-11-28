@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.mjs";
 
-// Covers the variation in CONTEXT.md. A headless browser cannot hear a cue, so these specs read
+// Covers the variation in GLOSSARY.md. A headless browser cannot hear a cue, so these specs read
 // the rate and level SoundManager handed the cue on its last play, which is the part the game
 // decides.
 
