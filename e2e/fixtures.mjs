@@ -58,8 +58,20 @@ export const test = base.extend({
       if (message.type() === "error") errors.push(message.text());
     });
 
-    await page.goto("/?e2e=1");
-    await page.waitForFunction(() => Boolean(window.__asteroides));
+    // reuseExistingServer accepts any app already answering on PORT, and without this check every
+    // test would sit out its full timeout waiting for a harness that app never attaches.
+    const openGame = async () => {
+      await page.goto("/?e2e=1");
+      const title = await page.title();
+      if (title !== "Asteroides") {
+        throw new Error(
+          `${page.url()} serves "${title}", not the game. Set PORT to a free port.`
+        );
+      }
+      await page.waitForFunction(() => Boolean(window.__asteroides));
+    };
+
+    await openGame();
 
     const api = { page, errors };
 
@@ -74,8 +86,7 @@ export const test = base.extend({
     // A real page load, because a persistence assertion is only worth anything across one. The
     // game comes back frozen at the menu, the way the fixture handed it over.
     api.reload = async () => {
-      await page.goto("/?e2e=1");
-      await page.waitForFunction(() => Boolean(window.__asteroides));
+      await openGame();
       await api.freeze();
     };
 

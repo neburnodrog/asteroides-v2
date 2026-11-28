@@ -9,7 +9,7 @@ Browser-based Asteroids arcade game clone built with p5.js and bundled with Webp
 - Build (prod): `npm run build:prod`
 - Watch: `npm run watch`
 - Deploy: push to `main`. Vercel's git integration builds the commit and promotes it to production at https://asteroides.rubenkarlsson.com. The project has no `.vercel.app` production domain. `vercel.json` holds the build command and output directory. There is no deploy script.
-- E2E tests: `npm run test:e2e` (Playwright starts the dev server itself)
+- E2E tests: `npm run test:e2e` (Playwright starts the dev server on `PORT`, default 8080, or reuses whatever already answers there)
 - E2E tests, watch mode: `npm run test:e2e:ui`
 - Dev server without opening a browser: `npm run start:test`
 - Node version: see `.nvmrc` (v24)
@@ -52,16 +52,7 @@ one. The short version:
 
 ## Project Structure
 
-- `src/index.js` — p5 instance bootstrap, asset preloading, global game state holder
-- `src/game/game.js` — central Game controller (one instance per level)
-- `src/game/elements/` — game entities (Ship, Asteroids, Shot, Debris) and visual elements (Background, Score, Life)
-- `src/game/state/`: screen state classes (StartMenuScreen, GameOverScreen, LevelUpScreen, PauseScreen) and the VolumeControl two of them share
-- `src/game/soundManager.js` — wraps p5.sound with reverb effects
-- `src/game/fullscreen.js`: fullscreen and its corner button
-- `src/game/helpers.js` — viewport sizing, polygon drawing, vector utilities
-- `src/css/`, `src/font/`, `src/images/`, `src/sounds/` — assets
-
-See **ARCHITECTURE.md** for the module map and game-loop invariants.
+`ARCHITECTURE.md` holds the module map, what each module owns, and the game-loop invariants.
 
 ## Gotchas
 
@@ -76,20 +67,11 @@ See **ARCHITECTURE.md** for the module map and game-loop invariants.
 - Single branch (`main`). Pushing it deploys to Vercel, so a push is a release. The `gh-pages` remote branch is a dead deploy target kept for history: nothing should push to it, and Vercel fails every preview build it triggers because that branch carries no lockfile.
 - Commit style observed: short, lowercase imperative ("add explosion", "fix levels", "bump dependencies"). No conventional-commit prefix is required.
 - No PR template, no CI. Solo project — keep it simple.
+- A pre-push hook in `.githooks/` runs the e2e suite on a free port. `npm install` wires it up through the `prepare` script.
 
 ## Controls (for testing)
 
-Defined by `KEY_MAP` in `src/game/input.js`. Change them there, not here.
-
-- Thrust: `W` or up arrow
-- Brake: `S` or down arrow
-- Rotate left: `A` or left arrow
-- Rotate right: `D` or right arrow
-- Shoot: space or enter
-- Confirm (start menu, level-up, game-over restart): space or enter
-- Volume down / up (start menu, pause screen): `A` or left arrow / `D` or right arrow
-- Pause and resume: Escape or `P`. Confirm also resumes.
-- Fullscreen: `F`, or the button in the bottom right corner of the page. Leaving fullscreen pauses.
+Key bindings live in `KEY_MAP` in `src/game/input.js`.
 
 ## Agent skills
 

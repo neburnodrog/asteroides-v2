@@ -1,0 +1,6 @@
+#!/bin/sh
+# Playwright reuses whatever already answers on PORT, which may be another app or a dev server
+# for a different tree, so the gate takes a port nothing holds and starts its own server.
+PORT=$(node -e 'const s = require("net").createServer(); s.listen(0, () => { console.log(s.address().port); s.close(); })')
+export PORT
+exec npm run test:e2e
