@@ -15,6 +15,12 @@ const BLINK_INTERVAL_START = 20;
 const BLINK_INTERVAL_END = 4;
 const GHOST_OPACITY_START = 0.25;
 
+// `progress` runs from 0 to 1 through a blink. A pickup about to fade blinks off this curve too,
+// so the player reads both as the same warning.
+export function blinkIntervalAt(progress) {
+  return BLINK_INTERVAL_START + (BLINK_INTERVAL_END - BLINK_INTERVAL_START) * progress;
+}
+
 const PAUSABLE = ["playing", "dying", "ghost"];
 
 export default class GameState {
@@ -135,11 +141,7 @@ export default class GameState {
   }
 
   blinkInterval() {
-    const progress = this.ghostProgress();
-    return (
-      BLINK_INTERVAL_START +
-      (BLINK_INTERVAL_END - BLINK_INTERVAL_START) * progress
-    );
+    return blinkIntervalAt(this.ghostProgress());
   }
 
   // The ghost's opacity as a fraction of full, or null on the frames the blink is dark. 1

@@ -8,10 +8,11 @@
 // the page. Constructing a cue therefore touches no audio node at all, which is also what lets
 // the preload list every key before any sound has been asked for.
 
-// Three square-wave notes, a C major triad walked upwards.
-const LEVEL_UP_NOTES = [523.25, 659.25, 783.99];
-const LEVEL_UP_NOTE_SPACING = 0.09;
-const LEVEL_UP_PEAK = 0.4;
+// A C major triad walked upwards in square waves.
+const LEVEL_UP = { wave: "square", notes: [523.25, 659.25, 783.99], spacing: 0.09, peak: 0.4 };
+// A fifth up from A5 in triangle waves, higher and softer than the level up so a collect does not
+// read as a cleared wave.
+const LIFE_PICKUP = { wave: "triangle", notes: [880, 1318.51], spacing: 0.06, peak: 0.3 };
 
 const GAME_OVER_FROM = 330;
 const GAME_OVER_TO = 55;
@@ -82,9 +83,16 @@ class OneShotCue extends SynthCue {
   }
 }
 
-class LevelUpCue extends OneShotCue {
+// Short notes walked upwards, one envelope hit per note. `spacing` is seconds between notes.
+class ArpeggioCue extends OneShotCue {
+  constructor(p5, options, tune) {
+    super(p5, options);
+    this.tune = tune;
+  }
+
   createGraph() {
-    const osc = new this.sound.Oscillator(LEVEL_UP_NOTES[0], "square");
+    const { wave, notes } = this.tune;
+    const osc = new this.sound.Oscillator(notes[0], wave);
     const env = new this.sound.Envelope();
     env.setADSR(0.005, 0.07, 0, 0.02);
 
@@ -95,17 +103,18 @@ class LevelUpCue extends OneShotCue {
   }
 
   play({ rate = 1, level = 1 } = {}) {
+    const { notes, spacing, peak } = this.tune;
     const { osc, env } = this.build();
-    env.setRange(LEVEL_UP_PEAK * level, 0);
+    env.setRange(peak * level, 0);
 
     osc.start();
-    LEVEL_UP_NOTES.forEach((note, i) => {
-      const at = i * LEVEL_UP_NOTE_SPACING;
+    notes.forEach((note, i) => {
+      const at = i * spacing;
       osc.freq(note * rate, 0, at);
       env.play(osc, at, 0);
     });
 
-    this.endsAt = this.now() + LEVEL_UP_NOTES.length * LEVEL_UP_NOTE_SPACING + 0.1;
+    this.endsAt = this.now() + notes.length * spacing + 0.1;
   }
 }
 
@@ -181,7 +190,8 @@ class ThrustCue extends SynthCue {
 
 export function createSynthCues(p5, { reverb } = {}) {
   return {
-    levelUp: new LevelUpCue(p5, { reverb }),
+    levelUp: new ArpeggioCue(p5, { reverb }, LEVEL_UP),
+    lifePickup: new ArpeggioCue(p5, { reverb }, LIFE_PICKUP),
     gameOver: new GameOverCue(p5, { reverb }),
     shipThrust: new ThrustCue(p5),
   };

@@ -20,6 +20,7 @@ const EXPECTED = {
   levelUp: range(1, 0.1),
   gameOver: range(1, 0.1),
   shipThrust: range(1, 0.05),
+  lifePickup: range(1, 0.05),
 };
 
 const expectWithin = (play, { minRate, maxRate, minLevel, maxLevel }) => {

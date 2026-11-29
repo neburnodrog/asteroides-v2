@@ -1,4 +1,4 @@
-import { drawFacetedPolygon, drawPolygon, randomInteger } from '../helpers';
+import { drawFacetedPolygon, drawPolygon, randomInteger, wrapPast } from '../helpers';
 import AsteroidDebris from './asteroidDebris';
 
 // The treatment settled in prototype/asteroid-treatments.html, on the
@@ -164,20 +164,7 @@ class Asteroid {
         this.position.x += this.velocity.x;
         this.position.y += this.velocity.y;
 
-        // All four read the same pre-wrap position, so an earlier branch cannot change what a
-        // later one judges.
-        const { x, y } = this.position;
-        const offRight = x > width + this.radius;
-        const offLeft = x < 0 - this.radius;
-        const offBottom = y > height + this.radius;
-        const offTop = y < 0 - this.radius;
-
-        this.wrapped = offRight || offLeft || offBottom || offTop;
-
-        if (offRight) this.position.x = 0 - this.radius;
-        if (offLeft) this.position.x = width + this.radius;
-        if (offBottom) this.position.y = 0 - this.radius;
-        if (offTop) this.position.y = height + this.radius;
+        this.wrapped = wrapPast(this.position, this.radius, width, height);
     }
 
     step() {

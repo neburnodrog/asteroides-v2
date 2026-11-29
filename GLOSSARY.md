@@ -14,13 +14,13 @@ _Avoid_: session, game, playthrough
 
 **Level**
 One wave of asteroids. A level starts with two `X` asteroids per level number and is cleared when
-no asteroids remain. The level number sets how many asteroids there are; asteroid size sets how
+no asteroids and no pickups remain. The level number sets how many asteroids there are; asteroid size sets how
 fast they move.
 _Avoid_: wave, stage, round
 
 **Life**
 One ship the player still has. The count includes the ship in play, so the run ends on the death
-that takes it to zero.
+that takes it to zero. A run holds at most five.
 _Avoid_: spare, chance, heart. A heart is the picture of a life, not the life itself.
 
 **Pickup**

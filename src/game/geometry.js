@@ -22,13 +22,51 @@ export const HULL_TRIANGLES = [
   [HULL[0], HULL[2], HULL[3]],
 ];
 
-// A scratch buffer shaped for HULL_TRIANGLES, so neither caller hand-copies the triangle count.
-export function hullTriangleBuffer() {
-  return HULL_TRIANGLES.map((triangle) => triangle.map(() => [0, 0]));
+// A scratch buffer shaped for a split shape, so no caller hand-copies its piece or vertex count.
+export function pieceBuffer(pieces) {
+  return pieces.map((piece) => piece.map(() => [0, 0]));
 }
 
+const reachOf = (vertices) => Math.max(...vertices.map(([x, y]) => Math.hypot(x, y)));
+
 // What the broad phase rejects on.
-export const HULL_REACH = Math.max(...HULL.map(([x, y]) => Math.hypot(x, y)));
+export const HULL_REACH = reachOf(HULL);
+
+// The pickup, 24px across, in local coordinates with y down the screen. Notch first, then round
+// the right lobe to the tip and back up the left.
+export const HEART = [
+  [0, -5],
+  [3, -9],
+  [7, -11],
+  [10, -10],
+  [12, -7],
+  [12, -3],
+  [10, 1],
+  [6, 6],
+  [0, 12],
+  [-6, 6],
+  [-10, 1],
+  [-12, -3],
+  [-12, -7],
+  [-10, -10],
+  [-7, -11],
+  [-3, -9],
+];
+
+// The notch is the one reflex vertex, so the diagonal from it to the tip splits the heart into
+// two convex halves, the way HULL_TRIANGLES splits the hull.
+export const HEART_PIECES = [HEART.slice(0, 9), [...HEART.slice(8), HEART[0]]];
+
+export const HEART_REACH = reachOf(HEART);
+
+// HEART_PIECES placed at (x, y) in world coordinates. The heart never turns. `out` is a
+// pieceBuffer(HEART_PIECES).
+export function heartPiecesAt(x, y, out) {
+  for (let i = 0; i < HEART_PIECES.length; i++) {
+    transformInto(HEART_PIECES[i], x, y, 0, out[i]);
+  }
+  return out;
+}
 
 // How far forward the nose sits. The ship faces +x, so this is the nose vertex's x.
 export const NOSE_REACH = HULL[0][0];

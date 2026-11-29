@@ -1,8 +1,10 @@
 import {
   HULL_TRIANGLES,
+  HEART_PIECES,
+  heartPiecesAt,
   ngonVertices,
   transformInto,
-  hullTriangleBuffer,
+  pieceBuffer,
 } from "./geometry.js";
 import { collisionReach, SHOT_REACH } from "./collisions.js";
 
@@ -10,7 +12,8 @@ import { collisionReach, SHOT_REACH } from "./collisions.js";
 // about where the hitboxes are would be worth nothing.
 const rockScratch = [];
 const shotRockScratch = [];
-const triangleScratch = hullTriangleBuffer();
+const triangleScratch = pieceBuffer(HULL_TRIANGLES);
+const heartScratch = pieceBuffer(HEART_PIECES);
 
 // Module scope rather than a field on Game, because a level up, a game over and a return to the
 // menu each build a new Game. A flag on the instance would switch itself off mid session.
@@ -20,7 +23,7 @@ export function setHitboxes(on) {
   enabled = on;
 }
 
-export function drawHitboxes(p5, ship, asteroids) {
+export function drawHitboxes(p5, ship, asteroids, pickups) {
   if (!enabled) return;
 
   p5.push();
@@ -40,6 +43,13 @@ export function drawHitboxes(p5, ship, asteroids) {
       p5,
       rockOutline(asteroid, collisionReach(asteroid, SHOT_REACH), shotRockScratch)
     );
+  }
+
+  p5.stroke(255, 0, 255);
+  for (const { position } of pickups) {
+    for (const half of heartPiecesAt(position.x, position.y, heartScratch)) {
+      outline(p5, half);
+    }
   }
 
   if (!ship.exploded) {

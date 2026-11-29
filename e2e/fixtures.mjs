@@ -46,6 +46,10 @@ const VERBS = [
   "seedBackground",
   "placeStar",
   "fullscreenState",
+  "putPickupAt",
+  "forcePickups",
+  "pickups",
+  "putPickupAtNose",
 ];
 
 export const test = base.extend({

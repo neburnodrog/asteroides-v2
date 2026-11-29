@@ -3,13 +3,19 @@ import GameOverScreen from "./state/gameOverScreen";
 import { StartMenuScreen, LevelUpScreen } from "./state/startMenuScreen";
 import PauseScreen from "./state/pauseScreen";
 import GameState from "./gameState";
-import { shipVsAsteroids, shotsVsAsteroids, GHOST_CLEARANCE } from "./collisions";
+import {
+  shipVsAsteroids,
+  shotsVsAsteroids,
+  shipVsPickups,
+  GHOST_CLEARANCE,
+} from "./collisions";
 import { drawHitboxes } from "./debugDraw";
 
 /** GAME ELEMENTS */
 import Ship from "./elements/ship";
 import Scoreboard from "./elements/scoreboard";
 import Asteroids from "./elements/asteroids";
+import Pickups from "./elements/pickups";
 
 const ASTEROID_HITS = {
   X: { points: 20, sound: "asteroidBreakL" },
@@ -49,6 +55,7 @@ export default class Game {
     /** GAME ELEMENTS */
     this.ship = new Ship(p5, this);
     this.asteroids = new Asteroids(p5, run.level);
+    this.pickups = new Pickups(p5);
   }
 
   // The SoundManager outlives every Game built around it, so anything still sounding when one
@@ -82,13 +89,17 @@ export default class Game {
     let explodedAsteroids = this.asteroids.array.filter(
       (asteroid) => asteroid.exploded
     );
+    if (!this.run.livesFull()) {
+      explodedAsteroids.forEach((asteroid) => this.pickups.rollAt(asteroid.position));
+    }
     this.asteroids.handleExplodedAsteroids(explodedAsteroids);
     this.asteroids.cleanExplodedAsteroids();
   }
 
+  // A pickup still out holds the level open, so the player can fly to it on the empty field.
   checkIfLevelCompleted() {
     if (!this.state.isPlaying()) return;
-    if (this.asteroids.array.length === 0) {
+    if (this.asteroids.array.length === 0 && this.pickups.array.length === 0) {
       this.state.levelCleared();
       this.run.nextLevel();
 
@@ -145,6 +156,18 @@ export default class Game {
     if (action === "kill") this.killShip();
   }
 
+  // A ghost collects too. Only the absence, with no ship on the canvas, cannot.
+  checkForCollects() {
+    if (this.ship.exploded) return;
+
+    const pickup = shipVsPickups(this.ship, this.pickups.array);
+    if (!pickup) return;
+
+    this.pickups.remove(pickup);
+    this.run.addLife();
+    this.soundManager.play("lifePickup");
+  }
+
   checkIfCollisions() {
     if (!this.state.isPlaying()) return;
     if (!this.shipIsOverlapping()) return;
@@ -179,10 +202,15 @@ export default class Game {
     // about to be drawn. With the movement inside draw() the checks judged the previous frame,
     // which is 5.88px of error at the ship's terminal speed and 20.88px for a shot.
     this.asteroids.step();
+    this.pickups.step();
     this.ship.step();
 
     // CHECK STATES
-    // advanceDeath still leads the checks so the absence and the ghost start and end on a frame
+    // Ahead of both kills, the ghost's grace running out in advanceDeath and the collision in
+    // checkIfCollisions, so a frame that touches a pickup and an asteroid adds the life first.
+    // On the last life that frame saves the run.
+    this.checkForCollects();
+    // advanceDeath leads the death checks so the absence and the ghost start and end on a frame
     // boundary. Were it to run after checkIfCollisions, the frame a death begins would already
     // be counted as a frame of the absence, and the frame a ghost ends would still have its
     // collision check skipped, making the ship immune for one frame longer than it is drawn as
@@ -195,12 +223,13 @@ export default class Game {
 
     // RENDER ELEMENTS
     this.asteroids.draw();
+    this.pickups.render();
     this.ship.draw();
     this.scoreboard.draw(this.run);
 
     // Off in every build. The harness is the only thing that turns it on, and the harness
     // exists only in a development build loaded with ?e2e=1.
-    drawHitboxes(this.p5, this.ship, this.asteroids.array);
+    drawHitboxes(this.p5, this.ship, this.asteroids.array, this.pickups.array);
   }
 
   draw() {

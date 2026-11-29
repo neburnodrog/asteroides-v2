@@ -94,6 +94,24 @@ export function calcVelocityComponents(direction, speed) {
     }
 }
 
+// Moves a position that is more than `reach` past an edge to `reach` past the opposite one, and
+// reports whether it did. All four tests read the position as it stood before any of them moved
+// it, so an earlier branch cannot change what a later one judges.
+export function wrapPast(position, reach, width, height) {
+    const { x, y } = position;
+    const offRight = x > width + reach;
+    const offLeft = x < -reach;
+    const offBottom = y > height + reach;
+    const offTop = y < -reach;
+
+    if (offRight) position.x = -reach;
+    if (offLeft) position.x = width + reach;
+    if (offBottom) position.y = -reach;
+    if (offTop) position.y = height + reach;
+
+    return offRight || offLeft || offBottom || offTop;
+}
+
 export function calcVectorValue(x, y) {
     // The absolute value of the vector is the hypotenuse of the x & y components (Pythagorean theorem)
     return Math.sqrt(y ** 2 + x ** 2);

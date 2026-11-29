@@ -17,6 +17,7 @@ const EVERY_CUE = [
   "levelUp",
   "gameOver",
   "shipThrust",
+  "lifePickup",
 ];
 
 test.describe("sound", () => {

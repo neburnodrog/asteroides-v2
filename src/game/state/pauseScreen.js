@@ -14,11 +14,12 @@ export default class PauseScreen {
 
   draw() {
     const p5 = this.p5;
-    const { asteroids, ship, scoreboard, run } = this.game;
+    const { asteroids, pickups, ship, scoreboard, run } = this.game;
 
     p5.frameRate(60);
 
     asteroids.render();
+    pickups.render();
     ship.render();
     scoreboard.draw(run);
 

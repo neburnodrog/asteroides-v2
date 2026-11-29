@@ -17,6 +17,7 @@ const VARIATION = {
   levelUp: { rate: 1, pitch: 0.1 },
   gameOver: { rate: 1, pitch: 0.1 },
   shipThrust: { rate: 1, pitch: 0.05 },
+  lifePickup: { rate: 1, pitch: 0.05 },
 };
 // Loudness as a fraction of the cue's own base level, the same on every cue.
 const LEVEL_FLOOR = 0.85;
@@ -87,7 +88,7 @@ export default class SoundManager {
     this.outputLevel = 1;
   }
 
-  // Every cue the game plays is registered here. Sampled cues load from a file, the three the
+  // Every cue the game plays is registered here. Sampled cues load from a file, the ones the
   // repository has no file for are synthesized, and both kinds answer play() and stop(), so
   // nothing below this line distinguishes them.
   preload() {

@@ -1,11 +1,14 @@
 import {
   HULL_TRIANGLES,
   HULL_REACH,
+  HEART_PIECES,
+  HEART_REACH,
+  heartPiecesAt,
   ngonVertices,
   transformInto,
   convexOverlap,
   pointInPolygon,
-  hullTriangleBuffer,
+  pieceBuffer,
 } from "./geometry.js";
 
 // Room the ghost wants around the ship before it becomes solid, in pixels. The kill test asks
@@ -38,7 +41,7 @@ const shotRockScratch = [];
 // can. Exported so the overlay draws the shape the shot test measures rather than a second
 // opinion about it.
 export const SHOT_REACH = 4;
-const triangleScratch = hullTriangleBuffer();
+const triangleScratch = pieceBuffer(HULL_TRIANGLES);
 
 // The fastest closing speed the game produces is a shot against a small asteroid head on:
 // 20.88px plus 7.07px, under 28px against a 40px rock, which the formula below covers in 3
@@ -168,4 +171,40 @@ function insideAt(shot, asteroid, reach, t) {
   );
 
   return pointInPolygon(shotX, shotY, rock);
+}
+
+const collectTriangleScratch = pieceBuffer(HULL_TRIANGLES);
+const heartScratch = pieceBuffer(HEART_PIECES);
+
+// A pickup is filled and never stroked, so its pixels end at its geometry and the test takes no
+// allowance. One sample at the end of the frame is enough: the pair closes at under 9px a frame
+// against a heart 24px across.
+export function shipVsPickups(ship, pickups) {
+  return pickups.find((pickup) => collects(ship, pickup)) ?? null;
+}
+
+function collects(ship, pickup) {
+  const { x, y } = pickup.position;
+  const shipX = ship.position.x;
+  const shipY = ship.position.y;
+
+  if (Math.hypot(shipX - x, shipY - y) > HULL_REACH + HEART_REACH) return false;
+
+  const hearts = heartPiecesAt(x, y, heartScratch);
+
+  for (let i = 0; i < HULL_TRIANGLES.length; i++) {
+    const triangle = transformInto(
+      HULL_TRIANGLES[i],
+      shipX,
+      shipY,
+      ship.angleOfShip,
+      collectTriangleScratch[i]
+    );
+
+    for (const heart of hearts) {
+      if (convexOverlap(triangle, heart)) return true;
+    }
+  }
+
+  return false;
 }

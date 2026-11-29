@@ -17,6 +17,7 @@ import { NOSE_REACH } from "./geometry.js";
 import { setHitboxes } from "./debugDraw.js";
 import { variationRange } from "./soundManager.js";
 import { PALETTE, STAR_TINTS, bandPaintCount } from "./elements/background.js";
+import { setPickupRandom } from "./elements/pickups.js";
 
 // mulberry32. Any value in [0, 1) will do; this one is short and seeds from one integer.
 const seededRandom = (seed) => () => {
@@ -38,6 +39,9 @@ export function attachHarness({
   rebuildBackground,
 }) {
   const game = () => getGame();
+
+  // No break ejects a pickup unless a spec calls forcePickups, so no spec depends on the chance.
+  setPickupRandom(() => 1);
 
   // Reported as a boolean rather than two floats, so a spec asserts the ship came back where it
   // died without naming a coordinate.
@@ -118,10 +122,12 @@ export function attachHarness({
         asteroids: g.asteroids.array.length,
         asteroidSizes: g.asteroids.array.map((a) => a.size).sort().join(""),
         debris: g.asteroids.asteroidDebris.length,
+        pickups: g.pickups.array.length,
         shots: g.ship.shots.length,
         shipExploded: g.ship.exploded,
         shipDebris: g.ship.shipDebris.length,
         shipMoving: g.ship.velocity.x !== 0 || g.ship.velocity.y !== 0,
+        ghostHidden: g.state.ghostAlpha() === null,
         // The one float in here. A death keeps the heading, so a spec asserts this is the same
         // number either side of one rather than asserting any particular angle.
         shipHeading: g.ship.angleOfShip,
@@ -145,6 +151,18 @@ export function attachHarness({
         debris: [...g.asteroids.asteroidDebris, ...g.ship.shipDebris].map(faded),
         traces: g.ship.traces.map(faded),
       };
+    },
+
+    // Every pickup on the field. Only for a spec to relate a position to another reading or to a
+    // point it arranged, never to assert a coordinate the game chose.
+    pickups() {
+      return game().pickups.array.map((pickup) => ({
+        x: pickup.position.x,
+        y: pickup.position.y,
+        moving: pickup.driftFrames > 0,
+        visible: pickup.visible,
+        age: pickup.age,
+      }));
     },
 
     /** ARRANGING THE RUN */
@@ -329,6 +347,29 @@ export function attachHarness({
       if (sides !== undefined) asteroid.sides = sides;
       if (angle !== undefined) asteroid.rotation.angle = angle;
       return { x, y, radius: asteroid.radius };
+    },
+
+    /** ARRANGING PICKUPS */
+    // An angle sends it off that way, the way a break does. Without one it sits still, as if its
+    // drift were already spent.
+    putPickupAt({ x, y, angle }) {
+      const pickup = game().pickups.eject({ x, y }, angle ?? 0);
+      if (angle === undefined) pickup.driftFrames = 0;
+    },
+
+    // A still pickup placed so the ship's nose lands on (x, y) in the heart's own coordinates:
+    // 24px across, y down the screen, centred on the pickup's position. The heart never turns.
+    putPickupAtNose({ x, y }) {
+      const { position, angleOfShip } = game().ship;
+      harness.putPickupAt({
+        x: position.x + NOSE_REACH * Math.cos(angleOfShip) - x,
+        y: position.y + NOSE_REACH * Math.sin(angleOfShip) - y,
+      });
+    },
+
+    // From here on every break that is allowed to roll ejects a pickup, across rebuilds too.
+    forcePickups() {
+      setPickupRandom(() => 0);
     },
 
     /** THE BACKGROUND */
